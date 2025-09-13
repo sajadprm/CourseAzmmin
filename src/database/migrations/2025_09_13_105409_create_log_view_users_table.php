@@ -19,8 +19,8 @@ return new class extends Migration
             $table->foreignId('file_id')
                 ->constrained('files')
                 ->onDelete('cascade');
-            $table->foreignId('step_id')
-                ->constrained('steps')
+            $table->foreignId('stage_id')
+                ->constrained('stages')
                 ->onDelete('cascade');
             $table->string('time_user_view');
             $table->timestamps();

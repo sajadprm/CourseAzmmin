@@ -17,10 +17,8 @@ return new class extends Migration
             $table->string('type');
             $table->string('time');
             $table->string('size');
-            $table->foreignId('stage_id')
-                ->constrained('stages')
-                ->onDelete('cascade');
-                
+            $table->foreignId('stage_id')->constrained('stages')->onDelete('cascade');
+
             $table->timestamps();
         });
     }
