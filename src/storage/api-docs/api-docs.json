@@ -5,11 +5,6 @@
         "description": "API documentation for CourseAzmmin project",
         "version": "1.0.0"
     },
-    "servers": [
-        {
-            "url": "/api"
-        }
-    ],
     "paths": {
         "/api/login": {
             "post": {
