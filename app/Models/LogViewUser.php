@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class LogViewUser extends Model
 {
-    //
+    protected $guarded = [];
 }

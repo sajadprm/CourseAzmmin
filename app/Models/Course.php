@@ -10,4 +10,9 @@ class Course extends Model
     {
         return $this->belongsToMany(User::class, 'course_user');
     }
+
+    public function stages()
+    {
+        return $this->hasMany(Stage::class, 'course_id');
+    }
 }

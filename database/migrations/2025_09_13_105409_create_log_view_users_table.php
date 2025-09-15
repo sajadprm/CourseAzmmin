@@ -22,7 +22,10 @@ return new class extends Migration
             $table->foreignId('stage_id')
                 ->constrained('stages')
                 ->onDelete('cascade');
-            $table->string('time_user_view');
+            $table->integer('time_user_view')->default(0);
+            $table->integer('last_time_view')->default(0);
+            $table->tinyInteger('end_video')->default(0);
+
             $table->timestamps();
         });
     }

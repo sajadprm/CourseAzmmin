@@ -160,22 +160,40 @@ class AuthController extends Controller
      * )
      */
 
-    public function tokenIsValid($token)
+    public function tokenIsValid(Request $request)
     {
+        // گرفتن توکن از Header Authorization
+        $token = $request->bearerToken();
+
+        if (!$token) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'توکن ارسال نشده است'
+            ], 401);
+        }
+
         try {
+            // بررسی اعتبار توکن و گرفتن کاربر
             $user = JWTAuth::setToken($token)->authenticate();
 
             if (!$user) {
-                return response()->json(['valid' => false, 'message' => 'کاربر پیدا نشد'], 401);
+                return response()->json([
+                    'valid' => false,
+                    'message' => 'کاربر پیدا نشد'
+                ], 401);
             }
 
-            return response()->json(['valid' => true, 'user' => $user], 200);
+            // اگر توکن معتبر بود، اطلاعات کاربر هم برگردانده می‌شود
+            return response()->json([
+                'valid' => true,
+                'user' => $user
+            ], 200);
         } catch (TokenExpiredException $e) {
             return response()->json(['valid' => false, 'message' => 'توکن منقضی شده است'], 401);
         } catch (TokenInvalidException $e) {
             return response()->json(['valid' => false, 'message' => 'توکن نامعتبر است'], 401);
         } catch (JWTException $e) {
-            return response()->json(['valid' => false, 'message' => 'توکن ارسال نشده است'], 401);
+            return response()->json(['valid' => false, 'message' => 'خطا در پردازش توکن'], 401);
         }
     }
 }

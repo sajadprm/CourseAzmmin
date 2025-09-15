@@ -13,10 +13,15 @@ return new class extends Migration
     {
         Schema::create('stages', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->foreignId('course_id')
+                ->constrained('courses')
+                ->onDelete('cascade');
             $table->string('number_of_steps');
             $table->dateTime('start_view_date');
             $table->dateTime('end_view_date');
+            $table->tinyInteger('status')->default(0);
             $table->timestamps();
         });
     }
