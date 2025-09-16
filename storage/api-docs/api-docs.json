@@ -494,6 +494,771 @@
                     }
                 ]
             }
+        },
+        "/api/streaming/video-time": {
+            "post": {
+                "tags": [
+                    "Streaming"
+                ],
+                "summary": "ذخیره زمان مشاهده ویدیو توسط کاربر",
+                "description": "این متد زمان مشاهده ویدیو را برای هر فایل و مرحله ذخیره می‌کند و اگر قبلا رکوردی وجود داشت، زمان را جمع می‌کند.",
+                "operationId": "streamingVideoTime",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "course_id",
+                                    "stage_id",
+                                    "file_id",
+                                    "time",
+                                    "last_time",
+                                    "token"
+                                ],
+                                "properties": {
+                                    "course_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "stage_id": {
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "file_id": {
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "time": {
+                                        "type": "integer",
+                                        "example": 120
+                                    },
+                                    "last_time": {
+                                        "type": "integer",
+                                        "example": 120
+                                    },
+                                    "token": {
+                                        "type": "string",
+                                        "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "ذخیره موفقیت‌آمیز یا به‌روزرسانی رکورد موجود",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "user_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "course_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "stage_id": {
+                                                    "type": "integer",
+                                                    "example": 2
+                                                },
+                                                "file_id": {
+                                                    "type": "integer",
+                                                    "example": 3
+                                                },
+                                                "time_user_view": {
+                                                    "type": "integer",
+                                                    "example": 240
+                                                },
+                                                "last_time_view": {
+                                                    "type": "integer",
+                                                    "example": 120
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2025-09-15T10:00:00Z"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2025-09-15T10:05:00Z"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "توکن معتبر نیست یا ارسال نشده",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "توکن نامعتبر است یا ارسال نشده"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "خطای سرور",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "خطای دیتابیس یا دیگر خطاها"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/set-full-watch-video": {
+            "post": {
+                "tags": [
+                    "Video"
+                ],
+                "summary": "ثبت وضعیت مشاهده کامل ویدیو",
+                "description": "این متد بعد از اینکه کاربر ویدیوی یک فایل را کامل مشاهده کرد، مقدار end_video را برابر 1 می‌کند.",
+                "operationId": "d4b676edd7c0ee9fe6018077dcc41966",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "course_id",
+                                    "stage_id",
+                                    "file_id",
+                                    "token"
+                                ],
+                                "properties": {
+                                    "course_id": {
+                                        "description": "شناسه دوره",
+                                        "type": "integer",
+                                        "example": 12
+                                    },
+                                    "stage_id": {
+                                        "description": "شناسه مرحله",
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "file_id": {
+                                        "description": "شناسه فایل ویدیویی",
+                                        "type": "integer",
+                                        "example": 34
+                                    },
+                                    "token": {
+                                        "description": "JWT Token کاربر",
+                                        "type": "string",
+                                        "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "وضعیت مشاهده کامل ویدیو ثبت شد",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "وضعیت مشاهده کامل ویدیو ثبت شد"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 101
+                                                },
+                                                "user_id": {
+                                                    "type": "integer",
+                                                    "example": 7
+                                                },
+                                                "course_id": {
+                                                    "type": "integer",
+                                                    "example": 12
+                                                },
+                                                "stage_id": {
+                                                    "type": "integer",
+                                                    "example": 5
+                                                },
+                                                "file_id": {
+                                                    "type": "integer",
+                                                    "example": 34
+                                                },
+                                                "end_video": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "example": "2025-09-15T12:45:00.000000Z"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "example": "2025-09-15T12:50:00.000000Z"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "توکن نامعتبر است یا ارسال نشده",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "توکن نامعتبر است یا ارسال نشده"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "ویدیو مشاهده نشده",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "ویدیو مشاهده نشده"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "خطای سرور",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Server Error"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/register-course": {
+            "post": {
+                "tags": [
+                    "Course"
+                ],
+                "summary": "ثبت نام کاربر در دوره",
+                "description": "کاربر با استفاده از توکن و شناسه دوره در جدول course_user ثبت می‌شود.",
+                "operationId": "9db59e759212934c12971369af506def",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "course_id",
+                                    "token"
+                                ],
+                                "properties": {
+                                    "course_id": {
+                                        "description": "شناسه دوره",
+                                        "type": "integer",
+                                        "example": 15
+                                    },
+                                    "token": {
+                                        "description": "JWT Token کاربر",
+                                        "type": "string",
+                                        "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "کاربر با موفقیت در دوره ثبت‌نام شد",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "کاربر با موفقیت در دوره ثبت‌نام شد"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "توکن نامعتبر است یا ارسال نشده",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "توکن نامعتبر است یا ارسال نشده"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "کاربر قبلاً در این دوره ثبت‌نام کرده است",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "کاربر قبلاً در این دوره ثبت‌نام کرده است"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "خطای سرور",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Server Error"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/show-register-course": {
+            "post": {
+                "tags": [
+                    "Course"
+                ],
+                "summary": "نمایش اطلاعات دوره ثبت‌نام‌شده کاربر",
+                "description": "با دریافت course_id و token بررسی می‌شود که آیا کاربر در این دوره ثبت‌نام کرده یا خیر. در صورت ثبت‌نام، اطلاعات دوره نمایش داده می‌شود.",
+                "operationId": "f66e390fc65da59e3f4cea0e05068ea6",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "course_id",
+                                    "token"
+                                ],
+                                "properties": {
+                                    "course_id": {
+                                        "description": "شناسه دوره",
+                                        "type": "integer",
+                                        "example": 15
+                                    },
+                                    "token": {
+                                        "description": "JWT Token کاربر",
+                                        "type": "string",
+                                        "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "اطلاعات دوره برگردانده شد",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 15
+                                                },
+                                                "title": {
+                                                    "type": "string",
+                                                    "example": "دوره لاراول پیشرفته"
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "example": "آموزش کامل لاراول از صفر تا صد"
+                                                },
+                                                "price": {
+                                                    "type": "integer",
+                                                    "example": 450000
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "example": "2025-09-15T12:45:00.000000Z"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "example": "2025-09-15T12:45:00.000000Z"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "توکن نامعتبر است یا ارسال نشده",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "توکن نامعتبر است یا ارسال نشده"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "کاربر در این دوره ثبت‌نام نکرده است",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "کاربر در این دوره ثبت‌نام نکرده است"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "خطای سرور",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Server Error"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/user/logs": {
+            "get": {
+                "tags": [
+                    "User Logs"
+                ],
+                "summary": "دریافت لاگ‌های مشاهده کاربر برای یک دوره خاص",
+                "description": "با ارسال course_id و token لاگ‌های مشاهده کاربر برای یک دوره خاص برگردانده می‌شود",
+                "operationId": "602013ec3a80c04c1f54106b06fa3c4a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "course_id",
+                                    "token"
+                                ],
+                                "properties": {
+                                    "course_id": {
+                                        "description": "شناسه دوره",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "token": {
+                                        "description": "توکن JWT کاربر",
+                                        "type": "string",
+                                        "example": "eyJ0eXAiOiJKV1QiLCJhbGciOi..."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "لیست لاگ‌های مشاهده کاربر",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 10
+                                                    },
+                                                    "user_id": {
+                                                        "type": "integer",
+                                                        "example": 5
+                                                    },
+                                                    "course_id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "stage_id": {
+                                                        "type": "integer",
+                                                        "example": 2
+                                                    },
+                                                    "file_id": {
+                                                        "type": "integer",
+                                                        "example": 7
+                                                    },
+                                                    "end_video": {
+                                                        "type": "boolean",
+                                                        "example": true
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2025-09-15 10:30:00"
+                                                    },
+                                                    "updated_at": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2025-09-15 11:00:00"
+                                                    },
+                                                    "file": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 7
+                                                            },
+                                                            "name": {
+                                                                "type": "string",
+                                                                "example": "Video 1"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    },
+                                                    "stage": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 2
+                                                            },
+                                                            "title": {
+                                                                "type": "string",
+                                                                "example": "Stage 1"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "توکن نامعتبر است یا کاربر پیدا نشد",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "توکن نامعتبر است یا ارسال نشده"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "هیچ لاگی برای این دوره ثبت نشده است",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "هیچ لاگی برای این دوره ثبت نشده است"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "خطای سرور",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Server error message"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "tags": [
@@ -504,6 +1269,22 @@
         {
             "name": "Auth",
             "description": "Auth"
+        },
+        {
+            "name": "Streaming",
+            "description": "Streaming"
+        },
+        {
+            "name": "Video",
+            "description": "Video"
+        },
+        {
+            "name": "Course",
+            "description": "Course"
+        },
+        {
+            "name": "User Logs",
+            "description": "User Logs"
         }
     ]
 }

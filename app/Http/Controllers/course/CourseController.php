@@ -654,4 +654,120 @@ class CourseController extends Controller
             ], 500);
         }
     }
+    /**
+     * @OA\Get(
+     *     path="/api/user/logs",
+     *     summary="دریافت لاگ‌های مشاهده کاربر برای یک دوره خاص",
+     *     description="با ارسال course_id و token لاگ‌های مشاهده کاربر برای یک دوره خاص برگردانده می‌شود",
+     *     tags={"User Logs"},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"course_id","token"},
+     *             @OA\Property(property="course_id", type="integer", example=1, description="شناسه دوره"),
+     *             @OA\Property(property="token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGciOi...", description="توکن JWT کاربر")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="لیست لاگ‌های مشاهده کاربر",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     @OA\Property(property="id", type="integer", example=10),
+     *                     @OA\Property(property="user_id", type="integer", example=5),
+     *                     @OA\Property(property="course_id", type="integer", example=1),
+     *                     @OA\Property(property="stage_id", type="integer", example=2),
+     *                     @OA\Property(property="file_id", type="integer", example=7),
+     *                     @OA\Property(property="end_video", type="boolean", example=true),
+     *                     @OA\Property(property="created_at", type="string", format="date-time", example="2025-09-15 10:30:00"),
+     *                     @OA\Property(property="updated_at", type="string", format="date-time", example="2025-09-15 11:00:00"),
+     *                     @OA\Property(
+     *                         property="file",
+     *                         type="object",
+     *                         @OA\Property(property="id", type="integer", example=7),
+     *                         @OA\Property(property="name", type="string", example="Video 1")
+     *                     ),
+     *                     @OA\Property(
+     *                         property="stage",
+     *                         type="object",
+     *                         @OA\Property(property="id", type="integer", example=2),
+     *                         @OA\Property(property="title", type="string", example="Stage 1")
+     *                     )
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="توکن نامعتبر است یا کاربر پیدا نشد",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=false),
+     *             @OA\Property(property="message", type="string", example="توکن نامعتبر است یا ارسال نشده")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="هیچ لاگی برای این دوره ثبت نشده است",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=false),
+     *             @OA\Property(property="message", type="string", example="هیچ لاگی برای این دوره ثبت نشده است")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="خطای سرور",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=false),
+     *             @OA\Property(property="message", type="string", example="Server error message")
+     *         )
+     *     )
+     * )
+     */
+
+    public function getlogsUser(Request $request)
+    {
+        try {
+            // گرفتن کاربر از روی توکن
+            $token = $request->bearerToken();
+            $user = JWTAuth::setToken($token)->authenticate();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'کاربر پیدا نشد'
+                ], 401);
+            }
+
+            // گرفتن لاگ‌های کاربر برای یک دوره خاص
+            $logs = LogViewUser::where('user_id', $user->id)
+                ->where('course_id', $request->course_id)
+                ->get();
+
+            if ($logs->isEmpty()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'هیچ لاگی برای این دوره ثبت نشده است'
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data'    => $logs
+            ], 200);
+        } catch (JWTException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'توکن نامعتبر است یا ارسال نشده'
+            ], 401);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
 }

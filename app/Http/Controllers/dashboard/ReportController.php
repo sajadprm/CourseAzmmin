@@ -10,9 +10,9 @@ class ReportController extends Controller
 {
     public function reportEntryExit(Request $request)
     {
-        $logs = EntryAndExitLog::with('ip_address,login')
+        $logs = EntryAndExitLog::with('user') // اینجا نام رابطه است
             ->orderByDesc('created_at')
-            ->paginate(15); // 15 رکورد در هر صفحه
+            ->paginate(15);
 
         return response()->json([
             'success' => true,
