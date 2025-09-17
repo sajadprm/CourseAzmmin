@@ -4,6 +4,7 @@ namespace App\Http\Controllers\dashboard;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Tymon\JWTAuth\Exceptions\TokenExpiredException;
@@ -17,9 +18,12 @@ class UserController extends Controller
     {
         $token = $request->bearerToken();
         $user = JWTAuth::setToken($token)->authenticate();
+
+
         if (!$user) {
             return response()->json(['error' => 'کاربری لاگین نکرده است'], 401);
         }
+        Log::info($request->email);
 
         $validator = Validator::make($request->all(), [
             'email' => 'required|email|unique:users,email,' . $user->id,

@@ -28,28 +28,26 @@ class CourseController extends Controller
     }
     public function store(Request $request)
     {
-        // $request->validate([
-        //     'name' => [
-        //         'required',
-        //         'string',
-        //         'max:255',
-        //         'regex:/^[\p{Arabic}\p{N}\s]+$/u'
-        //     ],
-        //     'description' => [
-        //         'nullable',
-        //         'string',
-        //         'regex:/^[\p{Arabic}\p{N}\s.,!?؟]+$/u'
-        //     ],
-        //     'prof_name' => [
-        //         'required',
-        //         'string',
-        //         'max:255',
-        //         'regex:/^[\p{Arabic}\p{N}\s]+$/u'
-        //     ],
-        //     'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-        //     'duration' => 'required|string|max:100',
-        //     'price' => 'required|integer|min:0',
-        // ]);
+        $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+
+            ],
+            'description' => [
+                'nullable',
+                'string',
+            ],
+            'prof_name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+            'thumbnail' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'duration' => 'required|string|max:100',
+            'price' => 'required|integer|min:0',
+        ]);
 
 
 
@@ -94,6 +92,27 @@ class CourseController extends Controller
 
     public function update(Request $request, $id)
     {
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+
+            ],
+            'description' => [
+                'nullable',
+                'string',
+            ],
+            'prof_name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'duration' => 'required|string|max:100',
+            'price' => 'required|integer|min:0',
+        ]);
+
         try {
             $course = Course::find($id);
 
@@ -104,14 +123,15 @@ class CourseController extends Controller
                 ], 404);
             }
 
-            $course->update([
-                'name'        => $request->name ?? $course->name,
-                'description' => $request->description ?? $course->description,
-                'thumbnail'   => $request->thumbnail ?? $course->thumbnail,
-                'duration'    => $request->duration ?? $course->duration,
-                'prof_name'   => $request->prof_name ?? $course->prof_name,
-                'price'       => $request->price ?? $course->price,
-            ]);
+            if ($request->hasFile('thumbnail')) {
+                $folderName = Str::slug($request->name ?? $course->name, '_');
+                $fileName = time() . '.' . $request->file('thumbnail')->getClientOriginalExtension();
+                $request->file('thumbnail')->move(public_path("thumbnails/{$folderName}"), $fileName);
+                $validated['thumbnail'] = "thumbnails/{$folderName}/{$fileName}";
+            }
+
+
+            $course->update($validated);
 
             return response()->json([
                 'success' => true,

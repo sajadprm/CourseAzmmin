@@ -770,4 +770,33 @@ class CourseController extends Controller
             ], 500);
         }
     }
+
+    public function getlogsCourse(Request $request)
+    {
+        $request->validate([
+            'course_id' => 'required|exists:courses,id',
+        ]);
+
+        try {
+            $course = Course::with(['stages.logs'])
+                ->find($request->course_id);
+
+            if (!$course) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'دوره پیدا نشد'
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data'    => $course
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
 }

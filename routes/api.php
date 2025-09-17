@@ -8,6 +8,8 @@ use App\Http\Controllers\dashboard\UserController;
 use App\Http\Controllers\dashboard\ReportController;
 
 use App\Http\Controllers\admin\CourseController as AdminCourseController;
+use App\Http\Controllers\admin\StageController;
+use App\Http\Controllers\admin\UserController as AdmonUserController;
 
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/token/validate', [AuthController::class, 'tokenIsValid']);
@@ -18,6 +20,7 @@ Route::post('/course/stage/set-full-watch', [CourseController::class, 'setFullWa
 Route::post('/course/register', [CourseController::class, 'registerCourse']);
 Route::post('/course/show-register-course', [CourseController::class, 'showRegisterCourse']);
 Route::get('/course/get-log-user', [CourseController::class, 'getlogsUser']);
+Route::get('/course/get-log-course', [CourseController::class, 'getlogsCourse']);
 
 
 
@@ -28,9 +31,23 @@ Route::middleware([])->prefix('admin')
     ->group(function () {
         Route::post('/courses', [AdminCourseController::class, 'store']);
 
-        Route::put('/courses/{id}', [AdminCourseController::class, 'update']);
+        Route::post('/courses/{id}', [AdminCourseController::class, 'update']);
         Route::delete('/courses/{id}', [AdminCourseController::class, 'destroy']);
         Route::get('/courses', [AdminCourseController::class, 'all']);
+
+
+
+        Route::post('/stages', [StageController::class, 'store']);
+        Route::post('/stages/{id}', [StageController::class, 'update']);
+        Route::delete('/stages/{id}', [StageController::class, 'destroy']);
+        Route::get('/stages', [StageController::class, 'all']);
+
+
+        Route::post('/users', [AdmonUserController::class, 'store']);
+        Route::post('/log-view-user', [AdmonUserController::class, 'getLogViewUser']);
+        Route::post('/users/{id}', [AdmonUserController::class, 'update']);
+        Route::delete('/users/{id}', [AdmonUserController::class, 'destroy']);
+        Route::get('/users', [AdmonUserController::class, 'all']);
     });
 
 
@@ -52,7 +69,7 @@ Route::middleware('auth:api')->group(function () {
 
 
 
-    Route::put('/dashboard/update-email', [UserController::class, 'updateEmail']);
+    Route::post('/dashboard/update-email', [UserController::class, 'updateEmail']);
     Route::get('/dashboard/profile', [UserController::class, 'profile']);
     Route::get('/dashboard/report_entry_exit', [ReportController::class, 'reportEntryExit']);
 });
