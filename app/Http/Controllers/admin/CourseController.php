@@ -44,7 +44,7 @@ class CourseController extends Controller
                 'string',
                 'max:255',
             ],
-            'thumbnail' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'thumbnail' => 'required|image|mimes:jpeg,png,jpg|max:20480',
             'duration' => 'required|string|max:100',
             'price' => 'required|integer|min:0',
         ]);
@@ -108,7 +108,7 @@ class CourseController extends Controller
                 'string',
                 'max:255',
             ],
-            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg|max:20480',
             'duration' => 'required|string|max:100',
             'price' => 'required|integer|min:0',
         ]);

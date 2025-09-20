@@ -12,11 +12,18 @@ use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
-    public function all()
+    public function all(Request $request)
     {
 
         try {
-            $users = User::paginate(10);
+            $query = $request->input('query');
+
+            $users = User::when($query, function ($q) use ($query) {
+                $q->where('name', 'like', "%{$query}%")
+                    ->orWhere('family', 'like', "%{$query}%")
+                    ->orWhere('mobile', 'like', "%{$query}%");
+            })->paginate(10);
+
             return response()->json([
                 'success' => true,
                 'data' => $users
