@@ -62,7 +62,7 @@ class CourseController extends Controller
                 $request->file('thumbnail')->move(public_path("thumbnails/{$folderName}"), $fileName);
 
                 // مسیر نسبی که در دیتابیس ذخیره میشه
-                $path = "thumbnails/{$folderName}/{$fileName}";
+                $path = "core/public/thumbnails/{$folderName}/{$fileName}";
             } else {
                 $path = null;
             }
@@ -127,7 +127,7 @@ class CourseController extends Controller
                 $folderName = Str::slug($request->name ?? $course->name, '_');
                 $fileName = time() . '.' . $request->file('thumbnail')->getClientOriginalExtension();
                 $request->file('thumbnail')->move(public_path("thumbnails/{$folderName}"), $fileName);
-                $validated['thumbnail'] = "thumbnails/{$folderName}/{$fileName}";
+                $validated['thumbnail'] = "core/public/thumbnails/{$folderName}/{$fileName}";
             }
 
 

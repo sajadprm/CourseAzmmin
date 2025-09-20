@@ -745,6 +745,7 @@ class CourseController extends Controller
             // گرفتن لاگ‌های کاربر برای یک دوره خاص
             $logs = LogViewUser::where('user_id', $user->id)
                 ->where('course_id', $request->course_id)
+                ->orderBy('stage_id')
                 ->get();
 
             if ($logs->isEmpty()) {

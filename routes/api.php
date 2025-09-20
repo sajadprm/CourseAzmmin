@@ -48,6 +48,7 @@ Route::middleware([])->prefix('admin')
         Route::post('/users/{id}', [AdmonUserController::class, 'update']);
         Route::delete('/users/{id}', [AdmonUserController::class, 'destroy']);
         Route::get('/users', [AdmonUserController::class, 'all']);
+        Route::post('/get-user', [AdmonUserController::class, 'getUser']);
     });
 
 

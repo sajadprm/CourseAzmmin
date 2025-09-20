@@ -3,8 +3,14 @@
 namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\LogViewUser;
 use App\Models\Stage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+
+
+
 
 class StageController extends Controller
 {
@@ -101,14 +107,45 @@ class StageController extends Controller
             'number_of_steps' => 'required|integer|min:1',
             'start_view_date' => 'nullable|date',
             'end_view_date'   => 'nullable|date|after_or_equal:start_view_date',
+            'file'            => 'nullable|file|mimes:mp4,avi,mkv,pdf,doc,docx,png,jpg,jpeg|max:204800',
         ]);
+
         try {
-            $stage = Stage::create($validated);
+            $stageData = $validated;
+            unset($stageData['file']); // فایل جداست، Stage خودش ندارد
+
+            $stage = Stage::create($stageData);
+
+            if ($request->hasFile('file') && $request->file('file')->isValid()) {
+                $file = $request->file('file');
+                Log::info($request->file);
+
+                // اطلاعات فایل قبل از move
+                $originalName = $file->getClientOriginalName();
+                $mimeType     = $file->getClientMimeType();
+                $size         = $file->getSize();
+
+                $folder = public_path('uploads/stages/' . $stage->id);
+                if (!file_exists($folder)) {
+                    mkdir($folder, 0777, true);
+                }
+
+                $filename = time() . '_' . $originalName;
+                $file->move($folder, $filename);
+
+                $stage->files()->create([
+                    'name' => $originalName,
+                    'data' => 'core/public/uploads/stages/' . $stage->id . '/' . $filename, // مسیر نسبی
+                    'time' => $request->time ?? null,
+                    'type' => $mimeType,
+                    'size' => $size,
+                ]);
+            }
 
             return response()->json([
                 'success' => true,
                 'message' => 'مرحله با موفقیت ایجاد شد',
-                'data'    => $stage
+                'data'    => $stage->load('files')
             ], 201);
         } catch (\Exception $e) {
             return response()->json([
@@ -117,6 +154,7 @@ class StageController extends Controller
             ], 500);
         }
     }
+
     /**
      * @OA\Post(
      *     path="/api/stages/{id}",
@@ -156,39 +194,66 @@ class StageController extends Controller
 
     public function update(Request $request, $id)
     {
-        $request->validate([
+        $validated = $request->validate([
             'course_id'       => 'required|exists:courses,id',
             'title'           => 'required|string|max:255',
             'description'     => 'nullable|string',
             'number_of_steps' => 'required|integer|min:1',
             'start_view_date' => 'required|date',
             'end_view_date'   => 'required|date|after_or_equal:start_view_date',
-            'status' => 'required|integer'
+            'status'          => 'required|integer',
+            'file'            => 'nullable|file|mimes:mp4,avi,mkv,pdf,doc,docx,png,jpg,jpeg|max:204800',
         ]);
+
         try {
-            $stage = Stage::find($id);
+            $stage = Stage::findOrFail($id);
 
-            if (!$stage) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'مرحله پیدا نشد'
-                ], 404);
+            $stageData = $validated;
+            unset($stageData['file']);
+
+            $stage->update($stageData);
+
+            if ($request->hasFile('file') && $request->file('file')->isValid()) {
+
+                $file = $request->file('file');
+
+                $originalName = $file->getClientOriginalName();
+                $mimeType     = $file->getClientMimeType();
+                $size         = $file->getSize();
+
+                $folder = public_path('uploads/stages/' . $stage->id);
+                if (!file_exists($folder)) {
+                    mkdir($folder, 0777, true);
+                }
+
+                $filename = time() . '_' . $originalName;
+                $file->move($folder, $filename);
+
+                // حذف فایل قبلی در صورت وجود
+                $oldFile = $stage->files()->first();
+                if ($oldFile) {
+                    if (file_exists(public_path($oldFile->data))) {
+                        unlink(public_path($oldFile->data));
+                    }
+                    $oldFile->delete();
+                }
+
+                $stage->files()->create([
+                    'name' => $originalName,
+                    'data' => 'core/public/uploads/stages/' . $stage->id . '/' . $filename,
+                    'time' => $request->time ?? null,
+                    'type' => $mimeType,
+                    'size' => $size,
+                ]);
+                LogViewUser::where('course_id', $validated['course_id'])
+                    ->where('stage_id', $stage->id)
+                    ->delete();
             }
-
-            $stage->update([
-                'course_id'   => $request->course_id ?? $stage->course_id,
-                'title'        => $request->title ?? $stage->title,
-                'description' => $request->description ?? $stage->description,
-                'number_of_steps'   => $request->number_of_steps ?? $stage->number_of_steps,
-                'start_view_date'    => $request->start_view_date ?? $stage->start_view_date,
-                'end_view_date'   => $request->end_view_date ?? $stage->end_view_date,
-                'status'       => $request->status ?? $stage->status,
-            ]);
 
             return response()->json([
                 'success' => true,
-                'message' => 'دوره با موفقیت بروزرسانی شد',
-                'data'    => $stage
+                'message' => 'مرحله با موفقیت بروزرسانی شد',
+                'data'    => $stage->load('files')
             ], 200);
         } catch (\Exception $e) {
             return response()->json([

@@ -159,7 +159,7 @@ class UserController extends Controller
         try {
             $logs = LogViewUser::with(['course', 'stage', 'file'])
                 ->where('user_id', $request->user_id)
-                ->orderByDesc('created_at')
+                ->orderBy('stage_id')
                 ->get()
                 ->map(function ($log) {
                     return [
@@ -184,6 +184,28 @@ class UserController extends Controller
             return response()->json([
                 'success' => true,
                 'data'    => $logs
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+    public function getUser(Request $request)
+    {
+        try {
+            $user = User::find($request->user_id);
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'کاربر پیدا نشد'
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data'    => $user
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
