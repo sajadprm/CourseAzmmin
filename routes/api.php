@@ -10,6 +10,7 @@ use App\Http\Controllers\dashboard\ReportController;
 use App\Http\Controllers\admin\CourseController as AdminCourseController;
 use App\Http\Controllers\admin\StageController;
 use App\Http\Controllers\admin\UserController as AdmonUserController;
+use App\Http\Controllers\dashboard\MyCourseController;
 
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/token/validate', [AuthController::class, 'tokenIsValid']);
@@ -73,6 +74,7 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/dashboard/update-email', [UserController::class, 'updateEmail']);
     Route::get('/dashboard/profile', [UserController::class, 'profile']);
     Route::get('/dashboard/report_entry_exit', [ReportController::class, 'reportEntryExit']);
+    Route::post('/dashboard/myCourse', [MyCourseController::class, 'myCourses']);
 });
 
 

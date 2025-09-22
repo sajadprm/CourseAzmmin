@@ -16,6 +16,10 @@ return new class extends Migration
             $table->foreignId('course_id')
                 ->constrained('courses')
                 ->onDelete('cascade');
+            $table->string('title');
+            $table->text('description');
+            $table->dateTime('start_date');
+            $table->dateTime('end_date');
             $table->timestamps();
         });
     }
