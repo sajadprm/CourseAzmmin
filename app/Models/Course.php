@@ -16,4 +16,8 @@ class Course extends Model
     {
         return $this->hasMany(Stage::class, 'course_id');
     }
+    public function test()
+    {
+        return $this->hasOne(Test::class);
+    }
 }

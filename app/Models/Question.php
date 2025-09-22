@@ -6,5 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Question extends Model
 {
-    //
+
+    protected $guarded = [];
+    protected $casts = [
+        'answers' => 'array',
+    ];
+
+    public function test()
+    {
+        return $this->belongsTo(Test::class);
+    }
 }

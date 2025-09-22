@@ -8,7 +8,9 @@ use App\Http\Controllers\dashboard\UserController;
 use App\Http\Controllers\dashboard\ReportController;
 
 use App\Http\Controllers\admin\CourseController as AdminCourseController;
+use App\Http\Controllers\admin\QuestionController;
 use App\Http\Controllers\admin\StageController;
+use App\Http\Controllers\admin\TestController;
 use App\Http\Controllers\admin\UserController as AdmonUserController;
 use App\Http\Controllers\dashboard\MyCourseController;
 
@@ -50,6 +52,24 @@ Route::middleware([])->prefix('admin')
         Route::delete('/users/{id}', [AdmonUserController::class, 'destroy']);
         Route::get('/users', [AdmonUserController::class, 'all']);
         Route::post('/get-user', [AdmonUserController::class, 'getUser']);
+
+
+
+
+        Route::get('/tests', [TestController::class, 'all']);
+        Route::post('/tests', [TestController::class, 'store']);
+        Route::put('/tests/{id}', [TestController::class, 'update']);
+        Route::delete('/tests/{id}', [TestController::class, 'destroy']);
+        Route::get('/tests/{id}', [TestController::class, 'getTest']);
+        Route::post('/tests/get-test-questions', [TestController::class, 'getTestAndQuestion']);
+
+
+
+        Route::get('/questions/{test_id}', [QuestionController::class, 'index']);
+        Route::post('/questions', [QuestionController::class, 'store']);
+        Route::get('/questions/show/{id}', [QuestionController::class, 'show']);
+        Route::put('/questions/{id}', [QuestionController::class, 'update']);
+        Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
     });
 
 
