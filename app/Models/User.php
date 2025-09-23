@@ -64,4 +64,9 @@ class User extends Authenticatable implements JWTSubject
             'password' => 'hashed',
         ];
     }
+
+    public function testAnswers()
+    {
+        return $this->hasMany(QuestionUser::class);
+    }
 }

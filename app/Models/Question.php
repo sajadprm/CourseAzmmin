@@ -16,4 +16,9 @@ class Question extends Model
     {
         return $this->belongsTo(Test::class);
     }
+
+    public function answers()
+    {
+        return $this->hasMany(QuestionUser::class);
+    }
 }

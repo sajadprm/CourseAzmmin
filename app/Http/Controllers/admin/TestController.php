@@ -4,9 +4,13 @@ namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\Question;
+use App\Models\QuestionUser;
 use App\Models\Test;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Tymon\JWTAuth\Facades\JWTAuth;
+
 
 
 class TestController extends Controller
@@ -134,7 +138,7 @@ class TestController extends Controller
     public function getTestAndQuestion(Request $request)
     {
 
-      
+
 
         try {
 
@@ -151,6 +155,124 @@ class TestController extends Controller
             return response()->json([
                 'success' => true,
                 'data'    => $course
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
+    public function storeAnswers(Request $request)
+    {
+        $token = $request->bearerToken();
+        $user = JWTAuth::setToken($token)->authenticate();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'کاربر وارد نشده است'
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'test_id' => 'required|exists:tests,id',
+            'answers' => 'required|array|min:1',
+            'answers.*.question_id' => 'required|exists:questions,id',
+            'answers.*.answer'      => 'required|string'
+        ]);
+
+        try {
+            $responses = [];
+
+            foreach ($validated['answers'] as $answer) {
+                $question = Question::find($answer['question_id']);
+
+                $isCorrect = $question && $question->true_answer === $answer['answer'];
+
+                $record = QuestionUser::updateOrCreate(
+                    [
+                        'user_id'     => $user->id,
+                        'test_id'     => $validated['test_id'],
+                        'question_id' => $answer['question_id'],
+                    ],
+                    [
+                        'answer'             => $answer['answer'],
+                        'is_correct_answer'  => $isCorrect,
+                    ]
+                );
+
+                $responses[] = [
+                    'question_id'       => $answer['question_id'],
+                    'user_answer'       => $answer['answer'],
+                    'true_answer'       => $question ? $question->true_answer : null,
+                    'is_correct_answer' => $isCorrect,
+                ];
+            }
+
+            return response()->json([
+                'success'  => true,
+                'message'  => 'پاسخ‌ها با موفقیت ذخیره شدند',
+                'results'  => $responses
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function checkParticipation(Request $request)
+    {
+        $token = $request->bearerToken();
+        $user = JWTAuth::setToken($token)->authenticate();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'کاربر وارد نشده است'
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'test_id' => 'required|exists:tests,id',
+        ]);
+
+        try {
+            // بررسی وجود رکورد
+            $answers = QuestionUser::where('user_id', $user->id)
+                ->where('test_id', $validated['test_id'])
+                ->get();
+
+            if ($answers->isEmpty()) {
+                return response()->json([
+                    'success'          => true,
+                    'test_id'          => $validated['test_id'],
+                    'has_participated' => false,
+                    'answers'          => []
+                ]);
+            }
+
+            // آماده‌سازی خروجی
+            $results = $answers->map(function ($answer) {
+                $question = Question::find($answer->question_id);
+
+                return [
+                    'question_id'       => $answer->question_id,
+                    'user_answer'       => $answer->answer,
+                    'true_answer'       => $question ? $question->true_answer : null,
+
+                ];
+            });
+
+            return response()->json([
+                'success'          => true,
+                'test_id'          => $validated['test_id'],
+                'has_participated' => true,
+                'answers'          => $results
             ]);
         } catch (\Exception $e) {
             return response()->json([

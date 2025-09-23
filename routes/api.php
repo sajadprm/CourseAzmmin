@@ -62,6 +62,8 @@ Route::middleware([])->prefix('admin')
         Route::delete('/tests/{id}', [TestController::class, 'destroy']);
         Route::get('/tests/{id}', [TestController::class, 'getTest']);
         Route::post('/tests/get-test-questions', [TestController::class, 'getTestAndQuestion']);
+        Route::post('/tests/store-answers', [TestController::class, 'storeAnswers']);
+        Route::post('/tests/check-participation', [TestController::class, 'checkParticipation']);
 
 
 
