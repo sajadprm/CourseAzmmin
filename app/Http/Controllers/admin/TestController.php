@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Question;
 use App\Models\QuestionUser;
 use App\Models\Test;
+use App\Models\TestUser;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Tymon\JWTAuth\Facades\JWTAuth;
@@ -186,13 +187,21 @@ class TestController extends Controller
 
         try {
             $responses = [];
+            $correctCount = 0;
+
+            // تعداد کل سوالات آزمون
+            $totalQuestions = Question::where('test_id', $validated['test_id'])->count();
+            $scorePerQuestion = $totalQuestions > 0 ? 100 / $totalQuestions : 0;
 
             foreach ($validated['answers'] as $answer) {
                 $question = Question::find($answer['question_id']);
-
                 $isCorrect = $question && $question->true_answer === $answer['answer'];
 
-                $record = QuestionUser::updateOrCreate(
+                if ($isCorrect) {
+                    $correctCount++;
+                }
+
+                QuestionUser::updateOrCreate(
                     [
                         'user_id'     => $user->id,
                         'test_id'     => $validated['test_id'],
@@ -212,10 +221,25 @@ class TestController extends Controller
                 ];
             }
 
+            // محاسبه نمره نهایی
+            $finalScore = round($correctCount * $scorePerQuestion);
+
+            // ذخیره یا آپدیت در جدول test_users
+            TestUser::updateOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'test_id' => $validated['test_id'],
+                ],
+                [
+                    'score' => $finalScore,
+                ]
+            );
+
             return response()->json([
-                'success'  => true,
-                'message'  => 'پاسخ‌ها با موفقیت ذخیره شدند',
-                'results'  => $responses
+                'success'     => true,
+                'message'     => 'پاسخ‌ها و نمره با موفقیت ذخیره شدند',
+                'score'       => $finalScore,
+                'results'     => $responses
             ]);
         } catch (\Exception $e) {
             return response()->json([
